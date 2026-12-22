@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: '1.21.4', yarn: '1.21.4+build.8', fapi: '0.119.4+1.21.4' }
+          - { mc: '1.21.5', yarn: '1.21.5+build.1', fapi: '0.128.2+1.21.5' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.12' }
+      - run: gradle build -Pmc=${{ matrix.mc }} -Pyarn=${{ matrix.yarn }} -Pfapi=${{ matrix.fapi }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visuals-${{ matrix.mc }}
+          path: build/libs/*.jar
